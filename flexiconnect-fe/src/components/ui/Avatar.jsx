@@ -45,7 +45,7 @@ const AvatarImage = React.forwardRef(({ className, src, alt, ...props }, ref) =>
     <img
       ref={ref}
       src={src}
-      alt={alt}
+      alt={alt || ""}
       onError={() => setHasError(true)}
       className={cn('aspect-square h-full w-full object-cover rounded-full', className)}
       {...props}

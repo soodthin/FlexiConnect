@@ -284,7 +284,7 @@ export default function Header() {
 
   return (
     <header className={cn(
-      "flex justify-between items-center p-6",
+      "flex flex-wrap justify-between items-center gap-3 p-4 sm:p-6",
       "bg-beige-100 dark:bg-dark-bg-primary",
       "text-softblack dark:text-dark-text-primary",
       "border-b border-transparent dark:border-dark-border-subtle",
@@ -292,7 +292,7 @@ export default function Header() {
     )}>
       {/* Logo */}
       <div
-        className="flex items-center gap-3 mr-8 select-none cursor-pointer group"
+        className="flex items-center gap-3 mr-2 sm:mr-8 select-none cursor-pointer group"
         onClick={() => {
           if (!user) return navigate("/");
           const roleRoutes = {
@@ -329,7 +329,7 @@ export default function Header() {
 
 
       {/* Right */}
-      <div className="flex items-center gap-5 ml-8">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-5 ml-0 sm:ml-8">
         {user?.role !== "ADMIN" && (
           <Button onClick={() => navigate("/employer-register")}>
             Bạn là nhà tuyển dụng?

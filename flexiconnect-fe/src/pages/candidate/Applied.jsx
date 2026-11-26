@@ -26,7 +26,7 @@ const Separator = () => <div className="bg-neutral-200 dark:bg-neutral-700 h-px 
 
 const Avatar = ({ src, alt, fallback }) => (
   <div className="w-12 h-12 rounded-full overflow-hidden border shadow flex items-center justify-center bg-neutral-200 dark:bg-neutral-600 text-sm font-medium text-neutral-700 dark:text-neutral-200">
-    {src ? <img src={src} alt={alt} className="w-full h-full object-cover" /> : fallback}
+    {src ? <img src={src} alt={alt || ""} className="w-full h-full object-cover" /> : fallback}
   </div>
 );
 
@@ -149,7 +149,7 @@ const Applied = () => {
 
               {/* Body */}
               <CardContent>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex items-center gap-2">
                     <MapPin size={14} className="text-neutral-500" />
                     <p className="font-medium">{app.location || "—"}</p>
@@ -187,7 +187,7 @@ const Applied = () => {
                   )}
 
                   {app.description && (
-                    <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                       {parseDescription(app.description).map(({ key, value, id }) => (
                         <div key={id}>
                           <p className="text-neutral-500 dark:text-neutral-400">{key}</p>

@@ -118,11 +118,11 @@ function EmployerManagement() {
   );
 
   return (
-    <div className="p-6 min-h-screen bg-beige-light dark:bg-dark-bg-primary text-neutral-800 dark:text-neutral-100">
-      <h2 className="text-2xl font-bold mb-6">TRANG DUYỆT NHÀ TUYỂN DỤNG</h2>
+    <div className="p-4 sm:p-6 min-h-screen bg-beige-light dark:bg-dark-bg-primary text-neutral-800 dark:text-neutral-100">
+      <h2 className="text-xl sm:text-2xl font-bold mb-6">TRANG DUYỆT NHÀ TUYỂN DỤNG</h2>
 
       <Tabs.Root defaultValue="pending">
-        <Tabs.List className="flex space-x-4 border-b pb-2 mb-4 dark:border-dark-border-primary">
+        <Tabs.List className="flex flex-wrap gap-2 sm:gap-4 border-b pb-2 mb-4 dark:border-dark-border-primary">
           <Tabs.Trigger value="pending" className="px-4 py-2 data-[state=active]:border-b-2 border-blue-500 font-medium">
             Chờ duyệt <span className="ml-1 text-blue-600 dark:text-blue-400">({pending.length})</span>
           </Tabs.Trigger>

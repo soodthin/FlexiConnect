@@ -178,12 +178,12 @@ function UserManagement() {
   );
 
   return (
-    <div className="p-6 min-h-screen bg-beige-light dark:bg-dark-bg-primary text-neutral-800 dark:text-neutral-100">
-      <h2 className="text-2xl font-bold mb-6">TRANG QUẢN LÝ NGƯỜI DÙNG</h2>
+    <div className="p-4 sm:p-6 min-h-screen bg-beige-light dark:bg-dark-bg-primary text-neutral-800 dark:text-neutral-100">
+      <h2 className="text-xl sm:text-2xl font-bold mb-6">TRANG QUẢN LÝ NGƯỜI DÙNG</h2>
 
       {/* Tabs */}
       <Tabs.Root defaultValue={roleFilter} onValueChange={setRoleFilter}>
-        <Tabs.List className="flex space-x-4 border-b pb-2 mb-4 dark:border-dark-border-primary">
+        <Tabs.List className="flex flex-wrap gap-2 sm:gap-4 border-b pb-2 mb-4 dark:border-dark-border-primary">
           <Tabs.Trigger value="ALL" className="px-4 py-2 data-[state=active]:border-b-2 border-blue-500 font-medium">
             Tất cả
           </Tabs.Trigger>
@@ -203,12 +203,12 @@ function UserManagement() {
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
           placeholder="🔍 Tìm kiếm..."
-          className="p-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 dark:bg-dark-bg-elevated dark:text-neutral-100 dark:border-dark-border-subtle"
+          className="w-full sm:w-auto p-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 dark:bg-dark-bg-elevated dark:text-neutral-100 dark:border-dark-border-subtle"
         />
         <select
           value={size}
           onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}
-          className="p-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 dark:bg-dark-bg-elevated dark:text-neutral-100 dark:border-dark-border-subtle"
+          className="w-full sm:w-auto p-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 dark:bg-dark-bg-elevated dark:text-neutral-100 dark:border-dark-border-subtle"
         >
           <option value={5}>5 / trang</option>
           <option value={10}>10 / trang</option>
@@ -220,7 +220,7 @@ function UserManagement() {
       {renderTable(users)}
 
       {/* Pagination */}
-      <div className="flex items-center space-x-4 mt-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-4">
         <button
           onClick={() => setPage(p => Math.max(p - 1, 0))}
           disabled={page === 0}

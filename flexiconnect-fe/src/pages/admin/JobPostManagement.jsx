@@ -115,8 +115,8 @@ function JobPostManagement() {
   );
 
   return (
-    <div className="p-6 min-h-screen bg-neutral-50 dark:bg-dark-bg-primary text-neutral-800 dark:text-neutral-100">
-      <h2 className="text-2xl font-bold mb-6">TRANG QUẢN LÝ VIỆC LÀM</h2>
+    <div className="p-4 sm:p-6 min-h-screen bg-neutral-50 dark:bg-dark-bg-primary text-neutral-800 dark:text-neutral-100">
+      <h2 className="text-xl sm:text-2xl font-bold mb-6">TRANG QUẢN LÝ VIỆC LÀM</h2>
 
       {/* Search + size */}
       <div className="flex flex-wrap gap-2 mb-4">
@@ -125,7 +125,7 @@ function JobPostManagement() {
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(0); }}
           placeholder="🔍 Tìm kiếm..."
-          className="p-2 border rounded dark:bg-dark-bg-elevated dark:text-neutral-100 dark:border-dark-border-subtle focus:ring-2 focus:ring-blue-500 transition"
+          className="w-full sm:w-auto p-2 border rounded dark:bg-dark-bg-elevated dark:text-neutral-100 dark:border-dark-border-subtle focus:ring-2 focus:ring-blue-500 transition"
         />
         <select
           value={size}
@@ -144,7 +144,7 @@ function JobPostManagement() {
         value={activeTab}
         onValueChange={(v) => { setActiveTab(v); setPage(0); }}
       >
-        <Tabs.List className="flex space-x-4 border-b pb-2 mb-4 dark:border-dark-border-primary">
+        <Tabs.List className="flex flex-wrap gap-2 sm:gap-4 border-b pb-2 mb-4 dark:border-dark-border-primary">
           {["OPEN","CLOSED","HIDDEN"].map(tab => (
             <Tabs.Trigger
               key={tab}

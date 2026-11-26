@@ -398,7 +398,7 @@ export default function EmployerDashboard() {
                 )}
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <Input
                   type="number"
                   min={0}
@@ -406,7 +406,7 @@ export default function EmployerDashboard() {
                   value={form.salaryMin}
                   onChange={(e) => setForm((f) => ({ ...f, salaryMin: e.target.value }))}
                   step={0.1}
-                  className="w-1/2"
+                  className="w-full sm:w-1/2"
                 />
                 <Input
                   type="number"
@@ -415,7 +415,7 @@ export default function EmployerDashboard() {
                   value={form.salaryMax}
                   onChange={(e) => setForm((f) => ({ ...f, salaryMax: e.target.value }))}
                   step={0.1}
-                  className="w-1/2"
+                  className="w-full sm:w-1/2"
                 />
               </div>
 
@@ -480,7 +480,7 @@ export default function EmployerDashboard() {
         )}
         {jobPosts.map((job) => (
           <Card key={job.id} className="px-6 py-5 hover:shadow-md transition">
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
                   <h4 className="text-lg font-semibold text-neutral-800 dark:text-white">{job.title}</h4>
