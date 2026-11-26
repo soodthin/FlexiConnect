@@ -17,5 +17,5 @@ public interface EducationHistoryService {
     List<EducationHistoryResponse> getByCandidate(User user);
     EducationHistory save(User user, EducationHistory edu);
    EducationHistory update(User user, Integer id, EducationHistory edu);
-    void delete(Integer id);
+    void delete(User user, Integer id);
 }

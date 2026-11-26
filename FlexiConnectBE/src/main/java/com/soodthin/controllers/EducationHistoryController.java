@@ -59,8 +59,11 @@ public ResponseEntity<?> update(Authentication auth, @PathVariable Integer id, @
 
 
     @DeleteMapping("/education/{id}")
-    public ResponseEntity<?> delete(@PathVariable Integer id) {
-        educationHistoryService.delete(id);
+    public ResponseEntity<?> delete(Authentication auth, @PathVariable Integer id) {
+        String email = auth.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        educationHistoryService.delete(user, id);
         return ResponseEntity.ok().build();
     }
 

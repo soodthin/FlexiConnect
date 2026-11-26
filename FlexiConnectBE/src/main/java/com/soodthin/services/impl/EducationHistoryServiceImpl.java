@@ -10,6 +10,7 @@ import com.soodthin.services.EducationHistoryService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -64,10 +65,16 @@ public class EducationHistoryServiceImpl implements EducationHistoryService {
     }
 
     @Override
-    public void delete(Integer id) {
-        if (!educationHistoryRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy học vấn để xóa");
+    public void delete(User user, Integer id) {
+        Candidate candidate = getCandidateOrThrow(user);
+
+        EducationHistory existing = educationHistoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy học vấn để xóa"));
+
+        if (!existing.getCandidate().getId().equals(candidate.getId())) {
+            throw new AccessDeniedException("Bạn không có quyền xóa học vấn này");
         }
+
         educationHistoryRepository.deleteById(id);
     }
 
