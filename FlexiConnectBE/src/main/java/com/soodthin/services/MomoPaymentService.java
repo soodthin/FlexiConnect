@@ -13,11 +13,15 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 
 @Service
 public class MomoPaymentService {
@@ -73,8 +77,16 @@ public class MomoPaymentService {
         request.setRequestType("captureWallet");
         request.setSignature(signature);
 
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
+        headers.set(HttpHeaders.USER_AGENT,
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+
+        HttpEntity<MomoPaymentRequest> entity = new HttpEntity<>(request, headers);
+
         RestTemplate restTemplate = new RestTemplate();
-        String response = restTemplate.postForObject(endpoint.getCreateUrl(), request, String.class);
+        String response = restTemplate.postForObject(endpoint.getCreateUrl(), entity, String.class);
 
         MomoPaymentResponse momoResponse = mapper.readValue(response, MomoPaymentResponse.class);
 
