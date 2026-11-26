@@ -12,6 +12,9 @@ import org.springframework.web.client.RestTemplate;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,6 +82,51 @@ public class MomoPaymentService {
         momoResponse.setFailUrl(failUrl);
 
         return momoResponse;
+    }
+
+    public boolean verifyCallbackSignature(Map<String, String> params) {
+        if (params == null) {
+            return false;
+        }
+        String signature = params.get("signature");
+        if (signature == null || signature.isBlank()) {
+            return false;
+        }
+
+        PartnerInfo partner = momoEnv != null ? momoEnv.getPartnerInfo() : null;
+        if (partner == null || partner.getAccessKey() == null || partner.getSecretKey() == null || partner.getSecretKey().isBlank()) {
+            return false;
+        }
+
+        String rawSignature = "accessKey=" + partner.getAccessKey()
+                + "&amount=" + paramOrEmpty(params, "amount")
+                + "&extraData=" + paramOrEmpty(params, "extraData")
+                + "&message=" + paramOrEmpty(params, "message")
+                + "&orderId=" + paramOrEmpty(params, "orderId")
+                + "&orderInfo=" + paramOrEmpty(params, "orderInfo")
+                + "&orderType=" + paramOrEmpty(params, "orderType")
+                + "&partnerCode=" + paramOrEmpty(params, "partnerCode")
+                + "&payType=" + paramOrEmpty(params, "payType")
+                + "&requestId=" + paramOrEmpty(params, "requestId")
+                + "&responseTime=" + paramOrEmpty(params, "responseTime")
+                + "&resultCode=" + paramOrEmpty(params, "resultCode")
+                + "&transId=" + paramOrEmpty(params, "transId");
+
+        try {
+            String expected = hmacSHA256(rawSignature, partner.getSecretKey()).toLowerCase(Locale.ROOT);
+            String actual = signature.trim().toLowerCase(Locale.ROOT);
+            return MessageDigest.isEqual(
+                    expected.getBytes(StandardCharsets.UTF_8),
+                    actual.getBytes(StandardCharsets.UTF_8)
+            );
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private String paramOrEmpty(Map<String, String> params, String key) {
+        String val = params.get(key);
+        return val != null ? val : "";
     }
 
     private String hmacSHA256(String data, String key) throws Exception {

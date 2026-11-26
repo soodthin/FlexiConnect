@@ -18,6 +18,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,6 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -74,6 +77,16 @@ class PaymentTransactionServiceTest {
         org.springframework.test.util.ReflectionTestUtils.setField(paymentService, "userPackageRepository", userPackageRepository);
     }
 
+    private Map<String, String> buildCallbackParams(String orderId, String resultCode, String amount, String transId, String signature) {
+        Map<String, String> params = new HashMap<>();
+        params.put("orderId", orderId);
+        params.put("resultCode", resultCode);
+        params.put("amount", amount);
+        params.put("transId", transId);
+        params.put("signature", signature);
+        return params;
+    }
+
     @Test
     void createPremiumPayment_Success() throws Exception {
         MomoPaymentResponse mockResponse = new MomoPaymentResponse();
@@ -111,18 +124,22 @@ class PaymentTransactionServiceTest {
 
     @Test
     void handleMomoCallback_TransactionNotFound_ThrowsRuntimeException() {
-        when(transactionRepository.findByTransactionCode("UNKNOWN")).thenReturn(Optional.empty());
+        Map<String, String> params = buildCallbackParams("UNKNOWN", "0", "500000", "MOMO_999", "valid_sig");
+        when(momoPaymentService.verifyCallbackSignature(params)).thenReturn(true);
+        when(transactionRepository.findByTransactionCodeForUpdate("UNKNOWN")).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class,
-                () -> paymentService.handleMomoCallback("UNKNOWN", 0, "MOMO_999"));
+                () -> paymentService.handleMomoCallback(params));
     }
 
     @Test
     void handleMomoCallback_SuccessResult_CreatesUserPackage() {
-        when(transactionRepository.findByTransactionCode("ORDER_123")).thenReturn(Optional.of(transaction));
+        Map<String, String> params = buildCallbackParams("ORDER_123", "0", "500000", "MOMO_999", "valid_sig");
+        when(momoPaymentService.verifyCallbackSignature(params)).thenReturn(true);
+        when(transactionRepository.findByTransactionCodeForUpdate("ORDER_123")).thenReturn(Optional.of(transaction));
         when(userPackageRepository.findTopByUserIdOrderByEndDateDesc(user)).thenReturn(Optional.empty());
 
-        boolean result = paymentService.handleMomoCallback("ORDER_123", 0, "MOMO_999");
+        boolean result = paymentService.handleMomoCallback(params);
 
         assertTrue(result);
         assertEquals(TransactionStatus.SUCCESS, transaction.getStatus());
@@ -133,9 +150,11 @@ class PaymentTransactionServiceTest {
 
     @Test
     void handleMomoCallback_FailedResult_MarksTransactionFailed() {
-        when(transactionRepository.findByTransactionCode("ORDER_123")).thenReturn(Optional.of(transaction));
+        Map<String, String> params = buildCallbackParams("ORDER_123", "1006", "500000", "MOMO_999", "valid_sig");
+        when(momoPaymentService.verifyCallbackSignature(params)).thenReturn(true);
+        when(transactionRepository.findByTransactionCodeForUpdate("ORDER_123")).thenReturn(Optional.of(transaction));
 
-        boolean result = paymentService.handleMomoCallback("ORDER_123", 1, "MOMO_999");
+        boolean result = paymentService.handleMomoCallback(params);
 
         assertFalse(result);
         assertEquals(TransactionStatus.FAILED, transaction.getStatus());
@@ -154,10 +173,56 @@ class PaymentTransactionServiceTest {
         currentPkg.setIsActive(true);
         currentPkg.setEndDate(LocalDate.now().plusDays(15));
 
-        when(transactionRepository.findByTransactionCode("ORDER_123")).thenReturn(Optional.of(transaction));
+        Map<String, String> params = buildCallbackParams("ORDER_123", "0", "500000", "MOMO_999", "valid_sig");
+        when(momoPaymentService.verifyCallbackSignature(params)).thenReturn(true);
+        when(transactionRepository.findByTransactionCodeForUpdate("ORDER_123")).thenReturn(Optional.of(transaction));
         when(userPackageRepository.findTopByUserIdOrderByEndDateDesc(user)).thenReturn(Optional.of(currentPkg));
 
         assertThrows(IllegalStateException.class,
-                () -> paymentService.handleMomoCallback("ORDER_123", 0, "MOMO_999"));
+                () -> paymentService.handleMomoCallback(params));
+    }
+
+    @Test
+    void handleMomoCallback_InvalidSignature_RejectedWithoutChangingState() {
+        Map<String, String> params = buildCallbackParams("ORDER_123", "0", "500000", "MOMO_999", "bad_sig");
+        when(momoPaymentService.verifyCallbackSignature(params)).thenReturn(false);
+
+        boolean result = paymentService.handleMomoCallback(params);
+
+        assertFalse(result);
+        assertEquals(TransactionStatus.PENDING, transaction.getStatus());
+        verify(transactionRepository, never()).save(any(PaymentTransaction.class));
+        verify(userPackageRepository, never()).save(any(UserPackage.class));
+    }
+
+    @Test
+    void handleMomoCallback_CalledTwice_CreatesOnlyOneUserPackage() {
+        Map<String, String> params = buildCallbackParams("ORDER_123", "0", "500000", "MOMO_999", "valid_sig");
+        when(momoPaymentService.verifyCallbackSignature(params)).thenReturn(true);
+        when(transactionRepository.findByTransactionCodeForUpdate("ORDER_123")).thenReturn(Optional.of(transaction));
+        when(userPackageRepository.findTopByUserIdOrderByEndDateDesc(user)).thenReturn(Optional.empty());
+
+        boolean first = paymentService.handleMomoCallback(params);
+        boolean second = paymentService.handleMomoCallback(params);
+
+        assertTrue(first);
+        assertTrue(second);
+        verify(userPackageRepository, times(1)).save(any(UserPackage.class));
+    }
+
+    @Test
+    void handleMomoCallback_AmountMismatchOrMalformed_Rejected() {
+        Map<String, String> mismatch = buildCallbackParams("ORDER_123", "0", "1000", "MOMO_999", "valid_sig");
+        when(momoPaymentService.verifyCallbackSignature(mismatch)).thenReturn(true);
+        when(transactionRepository.findByTransactionCodeForUpdate("ORDER_123")).thenReturn(Optional.of(transaction));
+
+        assertFalse(paymentService.handleMomoCallback(mismatch));
+        assertEquals(TransactionStatus.PENDING, transaction.getStatus());
+
+        Map<String, String> malformed = buildCallbackParams("ORDER_123", "0", "not-a-number", "MOMO_999", "valid_sig");
+        when(momoPaymentService.verifyCallbackSignature(malformed)).thenReturn(true);
+
+        assertFalse(paymentService.handleMomoCallback(malformed));
+        verify(userPackageRepository, never()).save(any(UserPackage.class));
     }
 }

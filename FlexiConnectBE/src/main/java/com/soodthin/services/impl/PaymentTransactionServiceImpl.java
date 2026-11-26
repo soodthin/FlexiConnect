@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -89,13 +90,44 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
     }
 
     @Override
-    public boolean handleMomoCallback(String orderId, Integer resultCode, String transId) {
-        Optional<PaymentTransaction> optionalTx = transactionRepository.findByTransactionCode(orderId);
-        if (optionalTx.isEmpty()) {
-            throw new RuntimeException("Transaction not found with orderId: " + orderId);
+    public boolean handleMomoCallback(Map<String, String> params) {
+        if (!momoPaymentService.verifyCallbackSignature(params)) {
+            log.warn("⚠️ Từ chối MoMo callback: chữ ký không hợp lệ");
+            return false;
         }
 
-        PaymentTransaction tx = optionalTx.get();
+        String orderId = params.get("orderId");
+        String transId = params.get("transId");
+        String resultCodeStr = params.get("resultCode");
+        String amountStr = params.get("amount");
+
+        if (orderId == null || orderId.isBlank() || resultCodeStr == null || amountStr == null) {
+            log.warn("⚠️ Từ chối MoMo callback: thiếu tham số bắt buộc");
+            return false;
+        }
+
+        int resultCode;
+        BigDecimal callbackAmount;
+        try {
+            resultCode = Integer.parseInt(resultCodeStr.trim());
+            callbackAmount = new BigDecimal(amountStr.trim());
+        } catch (NumberFormatException e) {
+            log.warn("⚠️ Từ chối MoMo callback: resultCode hoặc amount không hợp lệ");
+            return false;
+        }
+
+        PaymentTransaction tx = transactionRepository.findByTransactionCodeForUpdate(orderId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found with orderId: " + orderId));
+
+        if (tx.getAmount() == null || tx.getAmount().compareTo(callbackAmount) != 0) {
+            log.warn("⚠️ Từ chối MoMo callback: amount không khớp cho orderId={}", orderId);
+            return false;
+        }
+
+        if (tx.getStatus() == TransactionStatus.SUCCESS) {
+            log.info("ℹ️ Giao dịch orderId={} đã SUCCESS trước đó, bỏ qua xử lý lặp", orderId);
+            return true;
+        }
 
         if (resultCode == 0) {
             tx.setStatus(PaymentTransaction.TransactionStatus.SUCCESS);

@@ -8,6 +8,7 @@ import com.soodthin.dto.response.MomoPaymentResponse;
 import com.soodthin.entity.PaymentTransaction.TransactionStatus;
 import com.soodthin.entity.User;
 import com.soodthin.entity.Package;
+import java.util.Map;
 /**
  *
  * @author ADMIN
@@ -19,6 +20,6 @@ public interface PaymentTransactionService {
 
     void updateTransactionStatus(String orderId, TransactionStatus status, String momoTransId);
 
-    boolean handleMomoCallback(String orderId, Integer resultCode, String transId);
+    boolean handleMomoCallback(Map<String, String> params);
 
 }

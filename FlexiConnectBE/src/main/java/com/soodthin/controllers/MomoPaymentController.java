@@ -67,19 +67,13 @@ public class MomoPaymentController {
     @GetMapping("/confirm")
     public ResponseEntity<?> confirmPayment(@RequestParam Map<String, String> params) {
         try {
-            String orderId = params.get("orderId");
-            int resultCode = Integer.parseInt(params.get("resultCode"));
-            String transId = params.get("transId"); // nếu MoMo gửi
+            boolean success = paymentTransactionService.handleMomoCallback(params);
 
-            // Gọi service xử lý logic thanh toán (success/fail, tạo UserPackage…)
-            boolean success = paymentTransactionService.handleMomoCallback(orderId, resultCode, transId);
-
-            // Redirect user sang trang frontend dựa trên kết quả
             String redirectUrl = success
                     ? frontendUrl + "/payment-success"
                     : frontendUrl + "/payment-failed";
 
-            return ResponseEntity.status(302) // HTTP redirect
+            return ResponseEntity.status(302)
                     .header("Location", redirectUrl)
                     .build();
         } catch (Exception e) {
@@ -90,17 +84,17 @@ public class MomoPaymentController {
         }
     }
 
-    
     @PostMapping("/callback")
     public ResponseEntity<String> notifyPayment(@RequestBody Map<String, Object> body) {
         try {
-            String orderId = body.get("orderId").toString();
-            int resultCode = Integer.parseInt(body.get("resultCode").toString());
-            String transId = body.get("transId") != null ? body.get("transId").toString() : null;
+            Map<String, String> params = new java.util.HashMap<>();
+            if (body != null) {
+                for (Map.Entry<String, Object> entry : body.entrySet()) {
+                    params.put(entry.getKey(), entry.getValue() != null ? entry.getValue().toString() : "");
+                }
+            }
 
-            // Xử lý logic thanh toán (success/fail, tạo UserPackage…)
-            paymentTransactionService.handleMomoCallback(orderId, resultCode, transId);
-
+            paymentTransactionService.handleMomoCallback(params);
             return ResponseEntity.ok("success");
         } catch (Exception e) {
             log.error("❌ Lỗi IPN callback", e);
