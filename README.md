@@ -175,6 +175,28 @@ Sao chép file mẫu `.env.example` thành `.env` trong `FlexiConnectBE/` và `f
 
 ---
 
+## Testing
+
+Run backend unit tests with Maven:
+
+```bash
+cd FlexiConnectBE
+mvn test
+```
+
+Latest verified run: **51 tests run, 0 failures, 0 errors, 0 skipped** (`BUILD SUCCESS`). Detailed test cases are listed in [docs/TEST_CASES.md](docs/TEST_CASES.md).
+
+## Live Demo & Screenshots
+
+- **Live demo:** [https://flexiconnectweb.onrender.com](https://flexiconnectweb.onrender.com)
+- **User guide:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
+
+| Public Job List | Candidate Applied Jobs | Employer Dashboard |
+|---|---|---|
+| ![Job List](docs/screenshots/user-guide/public-job-list.png) | ![Applied Jobs](docs/screenshots/user-guide/candidate-applied.png) | ![Employer Dashboard](docs/screenshots/user-guide/employer-dashboard.png) |
+
+---
+
 ## Triển khai với Docker
 
 Backend đã có sẵn `Dockerfile` (multi-stage build với Maven + OpenJDK 17):
