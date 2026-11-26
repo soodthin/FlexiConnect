@@ -143,36 +143,35 @@ Mặc định ứng dụng chạy tại `http://localhost:5173`.
 
 ## Biến môi trường
 
-Backend đọc cấu hình nhạy cảm từ biến môi trường (qua `spring-dotenv`, file `.env`) thay vì hard-code trong `application.properties`. Cần khai báo tối thiểu:
+Sao chép file mẫu `.env.example` thành `.env` trong `FlexiConnectBE/` và `flexiconnect-fe/`, sau đó điền giá trị thật (không commit file `.env`).
 
-```env
-# Database
-DB_URL=
-DB_USERNAME=
-DB_PASSWORD=
-
-# MoMo Payment (Dev/Prod)
-DEV_MOMO_ENDPOINT=
-DEV_ACCESS_KEY=
-DEV_PARTNER_CODE=
-DEV_SECRET_KEY=
-DEV_REDIRECT_URL=
-DEV_IPN_URL=
-
-# Cloudinary
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-
-# AI (n8n webhook)
-ai.n8n.webhook-url=
-ai.n8n.analysis-url=
-ai.n8n.generate-url=
-
-# Mail
-MAIL_USERNAME=
-MAIL_PASSWORD=
-```
+| Biến | Phạm vi | Bắt buộc | Mô tả / Giá trị mẫu |
+|---|---|---|---|
+| `DB_URL` | BE | Có | JDBC URL MySQL (`jdbc:mysql://localhost:3306/flexiconnectdb?...`) |
+| `DB_USERNAME` | BE | Có | Tài khoản MySQL |
+| `DB_PASSWORD` | BE | Có | Mật khẩu MySQL |
+| `JWT_SECRET` | BE | Có | Chuỗi ký JWT (tối thiểu 32 ký tự) |
+| `DEV_MOMO_ENDPOINT` | BE | Tuỳ chọn | Endpoint MoMo Sandbox (`https://test-payment.momo.vn/v2/gateway/api`) |
+| `DEV_PARTNER_CODE` | BE | Khi dùng MoMo | Partner code MoMo Dev |
+| `DEV_ACCESS_KEY` | BE | Khi dùng MoMo | Access key MoMo Dev |
+| `DEV_SECRET_KEY` | BE | Khi dùng MoMo | Secret key MoMo Dev |
+| `DEV_REDIRECT_URL` | BE | Khi dùng MoMo | URL redirect sau thanh toán MoMo |
+| `DEV_IPN_URL` | BE | Khi dùng MoMo | URL IPN callback của MoMo |
+| `PROD_MOMO_ENDPOINT` | BE | Tuỳ chọn | Endpoint MoMo Production |
+| `PROD_PARTNER_CODE` | BE | Chỉ Prod | Partner code MoMo Production (mặc định rỗng) |
+| `PROD_ACCESS_KEY` | BE | Chỉ Prod | Access key MoMo Production (mặc định rỗng) |
+| `PROD_SECRET_KEY` | BE | Chỉ Prod | Secret key MoMo Production (mặc định rỗng) |
+| `CLOUDINARY_CLOUD_NAME` | BE | Khi upload ảnh | Tên cloud Cloudinary |
+| `CLOUDINARY_API_KEY` | BE | Khi upload ảnh | API key Cloudinary |
+| `CLOUDINARY_API_SECRET` | BE | Khi upload ảnh | API secret Cloudinary |
+| `MAIL_HOST` | BE | Tuỳ chọn | SMTP host (mặc định `smtp.gmail.com`) |
+| `MAIL_PORT` | BE | Tuỳ chọn | SMTP port (mặc định `587`) |
+| `MAIL_USERNAME` | BE | Khi gửi mail | Email gửi thông báo |
+| `MAIL_PASSWORD` | BE | Khi gửi mail | App password SMTP |
+| `N8N_WEBHOOK_URL` | BE | Khi dùng AI CV | Webhook n8n gợi ý CV |
+| `N8N_ANALYSIS_URL` | BE | Khi dùng AI Interview | Webhook n8n phân tích câu trả lời |
+| `N8N_GENERATE_URL` | BE | Khi dùng AI Interview | Webhook n8n sinh câu hỏi phỏng vấn |
+| `VITE_API_URL` | FE | Tuỳ chọn | URL backend API (mặc định `http://localhost:8081/api`) |
 
 ---
 

@@ -12,6 +12,7 @@ import com.soodthin.repositories.EmployerRepository;
 import com.soodthin.repositories.RoleRepository;
 import com.soodthin.repositories.UserRepository;
 import com.soodthin.services.impl.UserServiceImpl;
+import com.soodthin.utils.JwtUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,6 +72,7 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
+        new JwtUtils().setSecret("test-only-jwt-secret-placeholder-32-chars-min");
         candidateRole = new Role(1, "CANDIDATE");
 
         sampleUser = new User();

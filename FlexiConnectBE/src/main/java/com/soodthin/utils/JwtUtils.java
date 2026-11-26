@@ -18,24 +18,26 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    private static final String DEFAULT_SECRET = "12345678901234567890123456789012"; // tối thiểu 32 ký tự
     private static String secret;
     private static final long EXPIRATION_MS = 86400000; // 1 ngày
 
-    static {
-        String envSecret = System.getenv().getOrDefault("JWT_SECRET", DEFAULT_SECRET);
-        secret = (envSecret != null && envSecret.trim().length() >= 32) ? envSecret.trim() : DEFAULT_SECRET;
+    @Value("${JWT_SECRET:}")
+    public void setSecret(String jwtSecret) {
+        if (jwtSecret == null || jwtSecret.trim().length() < 32) {
+            throw new IllegalStateException("JWT_SECRET environment variable must be set and at least 32 characters long.");
+        }
+        JwtUtils.secret = jwtSecret.trim();
     }
 
-    @Value("${JWT_SECRET:12345678901234567890123456789012}")
-    public void setSecret(String jwtSecret) {
-        if (jwtSecret != null && jwtSecret.trim().length() >= 32) {
-            JwtUtils.secret = jwtSecret.trim();
+    private static String requireSecret() {
+        if (secret == null || secret.length() < 32) {
+            throw new IllegalStateException("JWT_SECRET is not configured.");
         }
+        return secret;
     }
 
     public static String generateToken(String username, String role) throws Exception {
-        JWSSigner signer = new MACSigner(secret);
+        JWSSigner signer = new MACSigner(requireSecret());
 
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
             .subject(username)
@@ -55,7 +57,7 @@ public class JwtUtils {
 
     public static String validateTokenAndGetUsername(String token) throws Exception {
         SignedJWT signedJWT = SignedJWT.parse(token);
-        JWSVerifier verifier = new MACVerifier(secret);
+        JWSVerifier verifier = new MACVerifier(requireSecret());
 
         if (signedJWT.verify(verifier)) {
             Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
